@@ -80,8 +80,7 @@ internal fun Collection<GoogleCalendarEvent>.resolveHoliday(query: HolidayQuery)
 
 private fun GoogleCalendarEvent.isCandidate(): Boolean {
     val cancelled = status.equals("cancelled", ignoreCase = true)
-    val transparent = transparency.equals("transparent", ignoreCase = true)
-    return !cancelled && !transparent
+    return !cancelled
 }
 
 private fun GoogleCalendarEvent.coversDate(date: LocalDate, zone: ZoneId): Boolean {

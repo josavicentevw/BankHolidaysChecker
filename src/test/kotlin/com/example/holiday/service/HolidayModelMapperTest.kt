@@ -50,7 +50,7 @@ class HolidayModelMapperTest {
     }
 
     @Test
-    fun `transparent event is ignored`() {
+    fun `transparent event is still considered a holiday`() {
         val events = listOf(
             GoogleCalendarEvent(
                 id = "evt-2",
@@ -69,8 +69,9 @@ class HolidayModelMapperTest {
         )
 
         val result = events.resolveHoliday(query)
-        assertFalse(result.isHoliday)
-        assertEquals(null, result.holiday)
+        assertTrue(result.isHoliday)
+        assertEquals("Company reminder", result.holiday?.name)
+        assertEquals("evt-2", result.source?.eventId)
     }
 
     @Test
@@ -98,5 +99,28 @@ class HolidayModelMapperTest {
         assertTrue(result.isHoliday)
         assertNotNull(result.holiday)
         assertEquals(LocalDate.of(2024, 3, 16), result.holiday?.end?.toLocalDate())
+    }
+
+    @Test
+    fun `cancelled event is ignored`() {
+        val events = listOf(
+            GoogleCalendarEvent(
+                id = "evt-cancelled",
+                summary = "Cancelled holiday",
+                start = EventDateTime(date = "2024-01-01"),
+                end = EventDateTime(date = "2024-01-02"),
+                status = "cancelled"
+            )
+        )
+
+        val query = HolidayQuery(
+            calendarId = "calendar",
+            date = LocalDate.of(2024, 1, 1),
+            timeZone = zone
+        )
+
+        val result = events.resolveHoliday(query)
+        assertFalse(result.isHoliday)
+        assertEquals(null, result.holiday)
     }
 }

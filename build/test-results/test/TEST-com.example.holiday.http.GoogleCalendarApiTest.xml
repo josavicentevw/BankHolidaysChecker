@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.holiday.http.GoogleCalendarApiTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2025-10-21T10:45:18" hostname="GSPTPALMC006534" time="0.294">
+<testsuite name="com.example.holiday.http.GoogleCalendarApiTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2025-10-21T12:31:21" hostname="GSPTPALMC006534" time="0.198">
   <properties/>
-  <testcase name="listEvents retries on transient errors()" classname="com.example.holiday.http.GoogleCalendarApiTest" time="0.21"/>
-  <testcase name="listEvents gives up after max attempts()" classname="com.example.holiday.http.GoogleCalendarApiTest" time="0.044"/>
-  <testcase name="listEvents attaches api key and parses results()" classname="com.example.holiday.http.GoogleCalendarApiTest" time="0.035"/>
+  <testcase name="listEvents retries on transient errors()" classname="com.example.holiday.http.GoogleCalendarApiTest" time="0.175"/>
+  <testcase name="listEvents gives up after max attempts()" classname="com.example.holiday.http.GoogleCalendarApiTest" time="0.014"/>
+  <testcase name="listEvents attaches api key and parses results()" classname="com.example.holiday.http.GoogleCalendarApiTest" time="0.008"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
 SLF4J: Defaulting to no-operation (NOP) logger implementation
