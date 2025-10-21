@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.holiday.cache.HolidayCacheTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2025-10-21T10:45:17" hostname="GSPTPALMC006534" time="0.088">
+  <properties/>
+  <testcase name="in-memory cache evicts eldest entry when exceeding max size()" classname="com.example.holiday.cache.HolidayCacheTest" time="0.065"/>
+  <testcase name="file cache persists entries between instances()" classname="com.example.holiday.cache.HolidayCacheTest" time="0.02"/>
+  <testcase name="in-memory cache returns stored result within ttl()" classname="com.example.holiday.cache.HolidayCacheTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

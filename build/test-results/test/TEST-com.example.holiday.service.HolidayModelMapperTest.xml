@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.holiday.service.HolidayModelMapperTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2025-10-21T10:45:18" hostname="GSPTPALMC006534" time="0.009">
+  <properties/>
+  <testcase name="transparent event is ignored()" classname="com.example.holiday.service.HolidayModelMapperTest" time="0.003"/>
+  <testcase name="spanning event covers multiple days()" classname="com.example.holiday.service.HolidayModelMapperTest" time="0.002"/>
+  <testcase name="all-day event is recognised as holiday()" classname="com.example.holiday.service.HolidayModelMapperTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.holiday.service.HolidayServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2025-10-21T10:45:18" hostname="GSPTPALMC006534" time="0.201">
+  <properties/>
+  <testcase name="isHolidaySuspend handles pagination and finds event on later page()" classname="com.example.holiday.service.HolidayServiceTest" time="0.015"/>
+  <testcase name="isHolidaySuspend returns result with metadata()" classname="com.example.holiday.service.HolidayServiceTest" time="0.008"/>
+  <testcase name="blocking isHoliday uses default timezone()" classname="com.example.holiday.service.HolidayServiceTest" time="0.005"/>
+  <testcase name="isHolidaySuspend bypasses cache when requested()" classname="com.example.holiday.service.HolidayServiceTest" time="0.01"/>
+  <testcase name="isHolidaySuspend reuses cached result()" classname="com.example.holiday.service.HolidayServiceTest" time="0.161"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
