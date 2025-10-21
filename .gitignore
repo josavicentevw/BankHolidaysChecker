@@ -1,0 +1,14 @@
+# Gradle outputs
+.gradle/
+.gradle-user-home/
+build/
+examples/jvm/build/
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+
+# Test reports
+**/build/reports/tests/
+**/build/test-results/

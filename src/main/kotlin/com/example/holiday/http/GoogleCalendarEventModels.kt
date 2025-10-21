@@ -4,12 +4,12 @@ import com.example.holiday.service.HolidayDetails
 import com.example.holiday.service.HolidayQuery
 import com.example.holiday.service.HolidayResult
 import com.example.holiday.service.HolidaySource
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
 /**
  * Minimal representation of a Google Calendar event used by the library.

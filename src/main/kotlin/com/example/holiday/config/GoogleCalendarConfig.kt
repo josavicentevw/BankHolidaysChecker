@@ -27,8 +27,12 @@ data class CredentialConfig(
 ) {
     init {
         when (strategy) {
-            Strategy.API_KEY -> requireNotNull(apiKey) { "API key credentials must be provided when using API_KEY strategy." }
-            Strategy.SERVICE_ACCOUNT -> requireNotNull(serviceAccount) { "Service account credentials must be provided when using SERVICE_ACCOUNT strategy." }
+            Strategy.API_KEY -> requireNotNull(
+                apiKey
+            ) { "API key credentials must be provided when using API_KEY strategy." }
+            Strategy.SERVICE_ACCOUNT -> requireNotNull(
+                serviceAccount
+            ) { "Service account credentials must be provided when using SERVICE_ACCOUNT strategy." }
         }
     }
 

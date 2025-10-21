@@ -4,6 +4,13 @@ import com.example.holiday.service.HolidayDetails
 import com.example.holiday.service.HolidayQuery
 import com.example.holiday.service.HolidayResult
 import com.example.holiday.service.HolidaySource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -13,13 +20,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 internal class FileHolidayCache(
     private val filePath: Path,
@@ -29,7 +29,10 @@ internal class FileHolidayCache(
 ) : HolidayCache {
 
     private val mutex = Mutex()
-    private val json = Json { ignoreUnknownKeys = true; prettyPrint = false }
+    private val json = Json {
+        ignoreUnknownKeys = true;
+        prettyPrint = false
+    }
     private val store = LinkedHashMap<HolidayCacheKey, HolidayCacheEntry>(16, 0.75f, true)
 
     init {

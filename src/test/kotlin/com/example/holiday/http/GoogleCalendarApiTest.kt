@@ -9,6 +9,8 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.test.AfterTest
@@ -16,8 +18,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
 
 class GoogleCalendarApiTest {
 
@@ -110,7 +110,10 @@ class GoogleCalendarApiTest {
 
         val firstRequest = server.takeRequest()
         val firstUrl = firstRequest.requestUrl!!
-        assertEquals("/calendar/v3/calendars/en.spain%23holiday%40group.v.calendar.google.com/events", firstUrl.encodedPath)
+        assertEquals(
+            "/calendar/v3/calendars/en.spain%23holiday%40group.v.calendar.google.com/events",
+            firstUrl.encodedPath
+        )
         assertEquals("test-key", firstUrl.queryParameter("key"))
         assertEquals("true", firstUrl.queryParameter("singleEvents"))
         assertEquals("false", firstUrl.queryParameter("showDeleted"))

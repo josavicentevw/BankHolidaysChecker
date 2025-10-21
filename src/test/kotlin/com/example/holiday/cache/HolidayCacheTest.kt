@@ -3,13 +3,6 @@ package com.example.holiday.cache
 import com.example.holiday.service.HolidayDetails
 import com.example.holiday.service.HolidayQuery
 import com.example.holiday.service.HolidayResult
-import kotlin.io.path.createTempDirectory
-import kotlin.io.path.deleteIfExists
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import java.nio.file.Files
 import java.time.Clock
@@ -18,6 +11,12 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import kotlin.io.path.createTempDirectory
+import kotlin.io.path.deleteIfExists
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class HolidayCacheTest {
 

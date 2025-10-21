@@ -2,35 +2,34 @@ package com.example.holiday.http
 
 import com.example.holiday.credentials.CredentialLoader
 import com.example.holiday.service.HolidayQuery
+import com.google.auth.oauth2.GoogleCredentials
+import com.google.auth.oauth2.ServiceAccountCredentials
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.java.Java
+import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.plugins.ClientRequestException
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.Url
 import io.ktor.http.isSuccess
-import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 import io.ktor.serialization.kotlinx.json.json
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.Path
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import com.google.auth.oauth2.GoogleCredentials
-import com.google.auth.oauth2.ServiceAccountCredentials
-import kotlinx.coroutines.delay
+import java.io.IOException
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.Path
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 private const val DEFAULT_MAX_RESULTS = 50
 private const val DEFAULT_BASE_URL = "https://www.googleapis.com/calendar/v3"
@@ -169,7 +168,9 @@ private sealed interface CredentialApplier {
     companion object {
         fun fromResolved(resolved: CredentialLoader.ResolvedCredentials): CredentialApplier = when (resolved) {
             is CredentialLoader.ResolvedCredentials.ApiKey -> ApiKeyCredentialApplier(resolved.value)
-            is CredentialLoader.ResolvedCredentials.ServiceAccount -> ServiceAccountCredentialApplier(resolved.credentialsPath)
+            is CredentialLoader.ResolvedCredentials.ServiceAccount -> ServiceAccountCredentialApplier(
+                resolved.credentialsPath
+            )
         }
     }
 }

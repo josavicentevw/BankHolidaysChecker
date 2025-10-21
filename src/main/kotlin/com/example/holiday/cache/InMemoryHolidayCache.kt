@@ -1,11 +1,10 @@
 package com.example.holiday.cache
 
 import com.example.holiday.service.HolidayResult
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.Clock
+import java.time.Duration
 
 internal class InMemoryHolidayCache(
     private val ttl: Duration,

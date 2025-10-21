@@ -16,8 +16,8 @@ import java.nio.file.Paths
 object CredentialLoader {
 
     /**
-    * Resolve credentials according to the strategy defined in [config].
-    */
+     * Resolve credentials according to the strategy defined in [config].
+     */
     fun resolve(config: CredentialConfig): ResolvedCredentials = when (config.strategy) {
         CredentialConfig.Strategy.API_KEY ->
             ResolvedCredentials.ApiKey(loadApiKey(requireNotNull(config.apiKey)))
