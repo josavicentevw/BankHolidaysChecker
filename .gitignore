@@ -12,3 +12,4 @@ examples/jvm/build/
 # Test reports
 **/build/reports/tests/
 **/build/test-results/
+logs/

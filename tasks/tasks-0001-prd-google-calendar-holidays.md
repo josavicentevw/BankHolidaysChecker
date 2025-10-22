@@ -68,6 +68,14 @@
 - [ ] 5.0 Deliver documentation, examples, and release packaging
   - [x] 5.1 Draft English-language documentation covering setup, configuration, API usage, and troubleshooting in `docs/README.md`.
   - [x] 5.2 Produce runnable examples (Spain and Germany calendars) under `examples/jvm` and ensure they build via Gradle.
-  - [x] 5.3 Add credential and caching configuration guides, including sample environment/file snippets.
-  - [x] 5.4 Configure Gradle publishing tasks (Maven publication, versioning scheme) and document the release checklist.
-  - [x] 5.5 Document consumer integration steps (Gradle/Maven dependency, Java interop notes, minimum JVM version, licensing) for Kotlin/Java applications.
+- [x] 5.3 Add credential and caching configuration guides, including sample environment/file snippets.
+- [x] 5.4 Configure Gradle publishing tasks (Maven publication, versioning scheme) and document the release checklist.
+- [x] 5.5 Document consumer integration steps (Gradle/Maven dependency, Java interop notes, minimum JVM version, licensing) for Kotlin/Java applications.
+
+- [ ] 6.0 Resolver hallazgos de Detekt en la canalización CI
+  - [x] 6.1 Reducir complejidad de `GoogleCalendarConfigFactory.fromProperties` (`src/main/kotlin/com/example/holiday/config/GoogleCalendarConfigFactory.kt:133`) para cumplir el umbral de cyclomatic complexity.
+  - [ ] 6.2 Ajustar manejo de excepciones en `FileHolidayCache.loadFromDisk` (`src/main/kotlin/com/example/holiday/cache/FileHolidayCache.kt:81`) para preservar la excepción original y evitar swallow.
+  - [ ] 6.3 Refactorizar `GoogleCalendarApiTest` (`src/test/kotlin/com/example/holiday/http/GoogleCalendarApiTest.kt:60`) dividiendo el método extenso en escenarios o helpers más pequeños.
+  - [ ] 6.4 Simplificar los métodos con retornos múltiples en `FileHolidayCache` (`src/main/kotlin/com/example/holiday/cache/FileHolidayCache.kt:77` y `129`) manteniendo legibilidad y límites del detector.
+  - [ ] 6.5 Sustituir el `IllegalStateException` de `GoogleCalendarApi` (`src/main/kotlin/com/example/holiday/http/GoogleCalendarApi.kt:200`) por `check`/`error` según lineamientos de estilo.
+  - [ ] 6.6 Corregir infracciones de estilo y legibilidad restantes (longitud de línea, `MagicNumber`, `NoSemicolons`) en los archivos reportados por Detekt para asegurar un análisis limpio.

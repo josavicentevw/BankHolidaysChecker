@@ -131,17 +131,29 @@ class RetryConfigBuilder {
 object GoogleCalendarConfigFactory {
 
     fun fromProperties(properties: Map<String, *>): GoogleCalendarConfig {
-        val strategy = properties
-            .requireString("credentials.strategy")
-            .uppercase(Locale.ROOT)
-            .let { CredentialConfig.Strategy.valueOf(it) }
+        val strategy = properties.requireStrategy()
 
-        val credentialConfig = when (strategy) {
+        return GoogleCalendarConfig(
+            credentials = properties.toCredentialConfig(strategy),
+            defaultTimezone = properties.parseZoneId("defaultTimezone") ?: ZoneId.of("UTC"),
+            requestTimeout = properties.parseDuration("requestTimeout") ?: Duration.ofSeconds(10),
+            cache = properties.toCacheConfig(),
+            retry = properties.toRetryConfig()
+        )
+    }
+
+    private fun Map<String, *>.requireStrategy(): CredentialConfig.Strategy =
+        requireString("credentials.strategy")
+            .uppercase(Locale.ROOT)
+            .let(CredentialConfig.Strategy::valueOf)
+
+    private fun Map<String, *>.toCredentialConfig(strategy: CredentialConfig.Strategy): CredentialConfig =
+        when (strategy) {
             CredentialConfig.Strategy.API_KEY -> CredentialConfig(
                 strategy = strategy,
                 apiKey = ApiKeyCredentials(
-                    value = properties.getString("credentials.apiKey.value"),
-                    environmentVariable = properties.getString("credentials.apiKey.environmentVariable")
+                    value = getString("credentials.apiKey.value"),
+                    environmentVariable = getString("credentials.apiKey.environmentVariable")
                         ?: "GOOGLE_API_KEY"
                 )
             )
@@ -149,41 +161,34 @@ object GoogleCalendarConfigFactory {
             CredentialConfig.Strategy.SERVICE_ACCOUNT -> CredentialConfig(
                 strategy = strategy,
                 serviceAccount = ServiceAccountCredentials(
-                    credentialsFile = properties.getPath("credentials.serviceAccount.credentialsFile"),
-                    environmentVariable = properties.getString("credentials.serviceAccount.environmentVariable")
+                    credentialsFile = getPath("credentials.serviceAccount.credentialsFile"),
+                    environmentVariable = getString("credentials.serviceAccount.environmentVariable")
                         ?: "GOOGLE_APPLICATION_CREDENTIALS"
                 )
             )
         }
 
-        val timezone = properties.getString("defaultTimezone")
-            ?.let(ZoneId::of) ?: ZoneId.of("UTC")
-        val requestTimeout = properties.parseDuration("requestTimeout") ?: Duration.ofSeconds(10)
-        val cacheConfig = CacheConfig(
-            enabled = properties.getBoolean("cache.enabled") ?: true,
-            backend = properties.getString("cache.backend")
+    private fun Map<String, *>.parseZoneId(key: String): ZoneId? =
+        getString(key)?.let(ZoneId::of)
+
+    private fun Map<String, *>.toCacheConfig(): CacheConfig =
+        CacheConfig(
+            enabled = getBoolean("cache.enabled") ?: true,
+            backend = getString("cache.backend")
                 ?.let { CacheConfig.Backend.valueOf(it.uppercase(Locale.ROOT)) }
                 ?: CacheConfig.Backend.IN_MEMORY,
-            ttl = properties.parseDuration("cache.ttl") ?: Duration.ofHours(1),
-            maxEntries = properties.getInt("cache.maxEntries") ?: 5_000,
-            persistencePath = properties.getPath("cache.persistencePath")
+            ttl = parseDuration("cache.ttl") ?: Duration.ofHours(1),
+            maxEntries = getInt("cache.maxEntries") ?: 5_000,
+            persistencePath = getPath("cache.persistencePath")
         )
 
-        val retryConfig = RetryConfig(
-            maxAttempts = properties.getInt("retry.maxAttempts") ?: 3,
-            initialBackoff = properties.parseDuration("retry.initialBackoff") ?: Duration.ofSeconds(1),
-            maxBackoff = properties.parseDuration("retry.maxBackoff") ?: Duration.ofSeconds(30),
-            jitterFactor = properties.getDouble("retry.jitterFactor") ?: 0.2
+    private fun Map<String, *>.toRetryConfig(): RetryConfig =
+        RetryConfig(
+            maxAttempts = getInt("retry.maxAttempts") ?: 3,
+            initialBackoff = parseDuration("retry.initialBackoff") ?: Duration.ofSeconds(1),
+            maxBackoff = parseDuration("retry.maxBackoff") ?: Duration.ofSeconds(30),
+            jitterFactor = getDouble("retry.jitterFactor") ?: 0.2
         )
-
-        return GoogleCalendarConfig(
-            credentials = credentialConfig,
-            defaultTimezone = timezone,
-            requestTimeout = requestTimeout,
-            cache = cacheConfig,
-            retry = retryConfig
-        )
-    }
 
     private fun Map<String, *>.requireString(key: String): String =
         getString(key)
