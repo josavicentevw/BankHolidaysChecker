@@ -79,7 +79,7 @@ internal class FileHolidayCache(
         val bytes = try {
             Files.readAllBytes(filePath)
         } catch (ex: IOException) {
-            return
+            throw IllegalStateException("Failed to read cache file at $filePath", ex)
         }
         if (bytes.isEmpty()) return
         runCatching {
