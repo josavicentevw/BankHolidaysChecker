@@ -30,10 +30,14 @@ internal class FileHolidayCache(
 
     private val mutex = Mutex()
     private val json = Json {
-        ignoreUnknownKeys = true;
+        ignoreUnknownKeys = true
         prettyPrint = false
     }
-    private val store = LinkedHashMap<HolidayCacheKey, HolidayCacheEntry>(16, 0.75f, true)
+    private val store = LinkedHashMap<HolidayCacheKey, HolidayCacheEntry>(
+        DEFAULT_INITIAL_CAPACITY,
+        DEFAULT_LOAD_FACTOR,
+        true
+    )
 
     init {
         loadFromDisk()
@@ -147,6 +151,11 @@ internal class FileHolidayCache(
                 expiresAtEpochMillis = entry.expiresAt.toEpochMilli()
             )
         }
+    }
+
+    companion object {
+        private const val DEFAULT_INITIAL_CAPACITY: Int = 16
+        private const val DEFAULT_LOAD_FACTOR: Float = 0.75f
     }
 
     @Serializable

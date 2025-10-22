@@ -68,7 +68,8 @@ object CredentialLoader {
         val resolvedPath = credentials.credentialsFile ?: envPath
 
         requireNotNull(resolvedPath) {
-            "Service account credentials file not provided. Set a path explicitly or via ${credentials.environmentVariable}."
+            "Service account credentials file not provided. " +
+                "Set a path explicitly or via ${credentials.environmentVariable}."
         }
 
         validateServiceAccountPath(resolvedPath)

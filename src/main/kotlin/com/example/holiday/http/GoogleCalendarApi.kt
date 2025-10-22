@@ -153,13 +153,21 @@ class GoogleCalendarApi(
 }
 
 data class RetryPolicy(
-    val maxAttempts: Int = 3,
-    val initialDelayMillis: Long = 200,
-    val maxDelayMillis: Long = 5_000,
-    val backoffFactor: Double = 2.0,
-    val retryStatusCodes: Set<Int> = setOf(429, 500, 502, 503, 504)
+    val maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
+    val initialDelayMillis: Long = DEFAULT_INITIAL_DELAY_MILLIS,
+    val maxDelayMillis: Long = DEFAULT_MAX_DELAY_MILLIS,
+    val backoffFactor: Double = DEFAULT_BACKOFF_FACTOR,
+    val retryStatusCodes: Set<Int> = DEFAULT_RETRY_STATUS_CODES
 ) {
     fun retryOnStatus(status: Int): Boolean = status in retryStatusCodes
+
+    companion object {
+        const val DEFAULT_MAX_ATTEMPTS: Int = 3
+        const val DEFAULT_INITIAL_DELAY_MILLIS: Long = 200
+        const val DEFAULT_MAX_DELAY_MILLIS: Long = 5_000
+        const val DEFAULT_BACKOFF_FACTOR: Double = 2.0
+        val DEFAULT_RETRY_STATUS_CODES: Set<Int> = setOf(429, 500, 502, 503, 504)
+    }
 }
 
 private sealed interface CredentialApplier {
@@ -192,12 +200,12 @@ private class ServiceAccountCredentialApplier(path: Path) : CredentialApplier {
     }
 
     override suspend fun apply(builder: HttpRequestBuilder) {
-        val token = mutex.withLock {
+        val token = checkNotNull(mutex.withLock {
             withContext(Dispatchers.IO) {
                 credentials.refreshIfExpired()
                 credentials.accessToken?.tokenValue
             }
-        } ?: throw IllegalStateException("Service account credentials did not provide an access token.")
+        }) { "Service account credentials did not provide an access token." }
 
         builder.headers.append(HttpHeaders.Authorization, "Bearer $token")
     }

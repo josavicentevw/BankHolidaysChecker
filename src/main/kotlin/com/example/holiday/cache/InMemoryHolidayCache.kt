@@ -13,7 +13,11 @@ internal class InMemoryHolidayCache(
 ) : HolidayCache {
 
     private val mutex = Mutex()
-    private val store = LinkedHashMap<HolidayCacheKey, HolidayCacheEntry>(16, 0.75f, true)
+    private val store = LinkedHashMap<HolidayCacheKey, HolidayCacheEntry>(
+        DEFAULT_INITIAL_CAPACITY,
+        DEFAULT_LOAD_FACTOR,
+        true
+    )
 
     override suspend fun get(key: HolidayCacheKey): HolidayResult? = mutex.withLock {
         val entry = store[key]
@@ -55,5 +59,10 @@ internal class InMemoryHolidayCache(
                 break
             }
         }
+    }
+
+    companion object {
+        private const val DEFAULT_INITIAL_CAPACITY: Int = 16
+        private const val DEFAULT_LOAD_FACTOR: Float = 0.75f
     }
 }

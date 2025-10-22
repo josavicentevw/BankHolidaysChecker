@@ -20,8 +20,8 @@ class GoogleCalendarConfigBuilder {
     private var cacheConfig: CacheConfig = CacheConfig()
     private var retryConfig: RetryConfig = RetryConfig()
 
-    var defaultTimezone: ZoneId = ZoneId.of("UTC")
-    var requestTimeout: Duration = Duration.ofSeconds(10)
+    var defaultTimezone: ZoneId = GoogleCalendarConfig.DEFAULT_TIMEZONE
+    var requestTimeout: Duration = GoogleCalendarConfig.DEFAULT_REQUEST_TIMEOUT
 
     fun credentials(strategy: CredentialConfig.Strategy, block: CredentialBuilder.() -> Unit) {
         val builder = CredentialBuilder(strategy).apply(block)
@@ -85,8 +85,8 @@ class CredentialBuilder(private val strategy: CredentialConfig.Strategy) {
 class CacheConfigBuilder {
     var enabled: Boolean = true
     var backend: CacheConfig.Backend = CacheConfig.Backend.IN_MEMORY
-    var ttl: Duration = Duration.ofHours(1)
-    var maxEntries: Int = 5_000
+    var ttl: Duration = CacheConfig.DEFAULT_TTL
+    var maxEntries: Int = CacheConfig.DEFAULT_MAX_ENTRIES
     var persistencePath: Path? = null
 
     fun build(): CacheConfig =
@@ -103,10 +103,10 @@ class CacheConfigBuilder {
  * Builder for [RetryConfig] DSL configuration.
  */
 class RetryConfigBuilder {
-    var maxAttempts: Int = 3
-    var initialBackoff: Duration = Duration.ofSeconds(1)
-    var maxBackoff: Duration = Duration.ofSeconds(30)
-    var jitterFactor: Double = 0.2
+    var maxAttempts: Int = RetryConfig.DEFAULT_MAX_ATTEMPTS
+    var initialBackoff: Duration = RetryConfig.DEFAULT_INITIAL_BACKOFF
+    var maxBackoff: Duration = RetryConfig.DEFAULT_MAX_BACKOFF
+    var jitterFactor: Double = RetryConfig.DEFAULT_JITTER_FACTOR
 
     fun build(): RetryConfig =
         RetryConfig(
@@ -135,8 +135,10 @@ object GoogleCalendarConfigFactory {
 
         return GoogleCalendarConfig(
             credentials = properties.toCredentialConfig(strategy),
-            defaultTimezone = properties.parseZoneId("defaultTimezone") ?: ZoneId.of("UTC"),
-            requestTimeout = properties.parseDuration("requestTimeout") ?: Duration.ofSeconds(10),
+            defaultTimezone = properties.parseZoneId("defaultTimezone")
+                ?: GoogleCalendarConfig.DEFAULT_TIMEZONE,
+            requestTimeout = properties.parseDuration("requestTimeout")
+                ?: GoogleCalendarConfig.DEFAULT_REQUEST_TIMEOUT,
             cache = properties.toCacheConfig(),
             retry = properties.toRetryConfig()
         )
@@ -177,17 +179,17 @@ object GoogleCalendarConfigFactory {
             backend = getString("cache.backend")
                 ?.let { CacheConfig.Backend.valueOf(it.uppercase(Locale.ROOT)) }
                 ?: CacheConfig.Backend.IN_MEMORY,
-            ttl = parseDuration("cache.ttl") ?: Duration.ofHours(1),
-            maxEntries = getInt("cache.maxEntries") ?: 5_000,
+            ttl = parseDuration("cache.ttl") ?: CacheConfig.DEFAULT_TTL,
+            maxEntries = getInt("cache.maxEntries") ?: CacheConfig.DEFAULT_MAX_ENTRIES,
             persistencePath = getPath("cache.persistencePath")
         )
 
     private fun Map<String, *>.toRetryConfig(): RetryConfig =
         RetryConfig(
-            maxAttempts = getInt("retry.maxAttempts") ?: 3,
-            initialBackoff = parseDuration("retry.initialBackoff") ?: Duration.ofSeconds(1),
-            maxBackoff = parseDuration("retry.maxBackoff") ?: Duration.ofSeconds(30),
-            jitterFactor = getDouble("retry.jitterFactor") ?: 0.2
+            maxAttempts = getInt("retry.maxAttempts") ?: RetryConfig.DEFAULT_MAX_ATTEMPTS,
+            initialBackoff = parseDuration("retry.initialBackoff") ?: RetryConfig.DEFAULT_INITIAL_BACKOFF,
+            maxBackoff = parseDuration("retry.maxBackoff") ?: RetryConfig.DEFAULT_MAX_BACKOFF,
+            jitterFactor = getDouble("retry.jitterFactor") ?: RetryConfig.DEFAULT_JITTER_FACTOR
         )
 
 }
@@ -247,11 +249,12 @@ private fun Map<String, *>.parseDuration(key: String): Duration? {
         is Duration -> raw
         is Number -> Duration.ofMillis((raw.toDouble() * 1000).roundToLong())
         is String -> raw.trim().takeIf { it.isNotEmpty() }?.let { text ->
-            runCatching { Duration.parse(text) }.getOrElse {
-                text.toLongOrNull()?.let(Duration::ofSeconds) ?: throw IllegalArgumentException(
-                    "Configuration property '$key' must be an ISO-8601 duration (e.g. PT30S) or a number of seconds."
-                )
-            }
+                runCatching { Duration.parse(text) }.getOrElse {
+                    text.toLongOrNull()?.let(Duration::ofSeconds) ?: throw IllegalArgumentException(
+                        "Configuration property '$key' must be an ISO-8601 duration " +
+                            "(e.g. PT30S) or a number of seconds."
+                    )
+                }
         }
 
         else -> throw IllegalArgumentException(
