@@ -75,24 +75,29 @@ internal class FileHolidayCache(
     }
 
     private fun loadFromDisk() {
-        if (!Files.exists(filePath)) return
+        if (!Files.exists(filePath)) {
+            return
+        }
         val bytes = try {
             Files.readAllBytes(filePath)
         } catch (ex: IOException) {
             throw IllegalStateException("Failed to read cache file at $filePath", ex)
         }
-        if (bytes.isEmpty()) return
-        runCatching {
-            val payload = json.decodeFromString(CacheFilePayload.serializer(), bytes.decodeToString())
-            store.clear()
-            payload.entries
-                .mapNotNull { it.toEntry() }
-                .forEach { (key, entry) ->
-                    if (!entry.isExpired(clock)) {
-                        store[key] = entry
-                    }
-                }
+        if (bytes.isNotEmpty()) {
+            runCatching { parsePayload(bytes.decodeToString()) }
         }
+    }
+
+    private fun parsePayload(rawContent: String) {
+        val payload = json.decodeFromString(CacheFilePayload.serializer(), rawContent)
+        store.clear()
+        payload.entries
+            .mapNotNull { it.toEntry() }
+            .forEach { (key, entry) ->
+                if (!entry.isExpired(clock)) {
+                    store[key] = entry
+                }
+            }
     }
 
     private suspend fun persistIfChanged() = withContext(Dispatchers.IO) {
@@ -126,12 +131,14 @@ internal class FileHolidayCache(
         val result: ResultPayload,
         @SerialName("expires_at_epoch_millis") val expiresAtEpochMillis: Long
     ) {
-        fun toEntry(): Pair<HolidayCacheKey, HolidayCacheEntry>? {
-            val cacheKey = key.toCacheKey() ?: return null
-            val result = result.toResult() ?: return null
-            val entry = HolidayCacheEntry(result, Instant.ofEpochMilli(expiresAtEpochMillis))
-            return cacheKey to entry
-        }
+        fun toEntry(): Pair<HolidayCacheKey, HolidayCacheEntry>? =
+            key.toCacheKey()?.let { cacheKey ->
+                result.toResult()?.let { details ->
+                    HolidayCacheEntry(details, Instant.ofEpochMilli(expiresAtEpochMillis)).let { entry ->
+                        cacheKey to entry
+                    }
+                }
+            }
 
         companion object {
             fun from(key: HolidayCacheKey, entry: HolidayCacheEntry): CacheEntryPayload = CacheEntryPayload(

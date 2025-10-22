@@ -75,7 +75,7 @@
 - [ ] 6.0 Resolver hallazgos de Detekt en la canalización CI
   - [x] 6.1 Reducir complejidad de `GoogleCalendarConfigFactory.fromProperties` (`src/main/kotlin/com/example/holiday/config/GoogleCalendarConfigFactory.kt:133`) para cumplir el umbral de cyclomatic complexity.
   - [x] 6.2 Ajustar manejo de excepciones en `FileHolidayCache.loadFromDisk` (`src/main/kotlin/com/example/holiday/cache/FileHolidayCache.kt:81`) para preservar la excepción original y evitar swallow.
-  - [ ] 6.3 Refactorizar `GoogleCalendarApiTest` (`src/test/kotlin/com/example/holiday/http/GoogleCalendarApiTest.kt:60`) dividiendo el método extenso en escenarios o helpers más pequeños.
-  - [ ] 6.4 Simplificar los métodos con retornos múltiples en `FileHolidayCache` (`src/main/kotlin/com/example/holiday/cache/FileHolidayCache.kt:77` y `129`) manteniendo legibilidad y límites del detector.
+  - [x] 6.3 Refactorizar `GoogleCalendarApiTest` (`src/test/kotlin/com/example/holiday/http/GoogleCalendarApiTest.kt:60`) dividiendo el método extenso en escenarios o helpers más pequeños.
+  - [x] 6.4 Simplificar los métodos con retornos múltiples en `FileHolidayCache` (`src/main/kotlin/com/example/holiday/cache/FileHolidayCache.kt:77` y `129`) manteniendo legibilidad y límites del detector.
   - [ ] 6.5 Sustituir el `IllegalStateException` de `GoogleCalendarApi` (`src/main/kotlin/com/example/holiday/http/GoogleCalendarApi.kt:200`) por `check`/`error` según lineamientos de estilo.
   - [ ] 6.6 Corregir infracciones de estilo y legibilidad restantes (longitud de línea, `MagicNumber`, `NoSemicolons`) en los archivos reportados por Detekt para asegurar un análisis limpio.
