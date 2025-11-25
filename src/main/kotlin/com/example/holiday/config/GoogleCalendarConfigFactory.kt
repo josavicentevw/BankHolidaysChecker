@@ -191,7 +191,6 @@ object GoogleCalendarConfigFactory {
             maxBackoff = parseDuration("retry.maxBackoff") ?: RetryConfig.DEFAULT_MAX_BACKOFF,
             jitterFactor = getDouble("retry.jitterFactor") ?: RetryConfig.DEFAULT_JITTER_FACTOR
         )
-
 }
 
 private fun Map<String, *>.requireString(key: String): String =
@@ -249,12 +248,12 @@ private fun Map<String, *>.parseDuration(key: String): Duration? {
         is Duration -> raw
         is Number -> Duration.ofMillis((raw.toDouble() * 1000).roundToLong())
         is String -> raw.trim().takeIf { it.isNotEmpty() }?.let { text ->
-                runCatching { Duration.parse(text) }.getOrElse {
-                    text.toLongOrNull()?.let(Duration::ofSeconds) ?: throw IllegalArgumentException(
-                        "Configuration property '$key' must be an ISO-8601 duration " +
-                            "(e.g. PT30S) or a number of seconds."
-                    )
-                }
+            runCatching { Duration.parse(text) }.getOrElse {
+                text.toLongOrNull()?.let(Duration::ofSeconds) ?: throw IllegalArgumentException(
+                    "Configuration property '$key' must be an ISO-8601 duration " +
+                        "(e.g. PT30S) or a number of seconds."
+                )
+            }
         }
 
         else -> throw IllegalArgumentException(
