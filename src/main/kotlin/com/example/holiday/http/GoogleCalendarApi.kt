@@ -200,12 +200,14 @@ private class ServiceAccountCredentialApplier(path: Path) : CredentialApplier {
     }
 
     override suspend fun apply(builder: HttpRequestBuilder) {
-        val token = checkNotNull(mutex.withLock {
-            withContext(Dispatchers.IO) {
-                credentials.refreshIfExpired()
-                credentials.accessToken?.tokenValue
+        val token = checkNotNull(
+            mutex.withLock {
+                withContext(Dispatchers.IO) {
+                    credentials.refreshIfExpired()
+                    credentials.accessToken?.tokenValue
+                }
             }
-        }) { "Service account credentials did not provide an access token." }
+        ) { "Service account credentials did not provide an access token." }
 
         builder.headers.append(HttpHeaders.Authorization, "Bearer $token")
     }
